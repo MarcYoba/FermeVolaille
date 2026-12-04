@@ -67,6 +67,7 @@ class MouvementStockType extends AbstractType
                 'attr'=>
                 [
                     'class' => 'form-control control-user',
+                    "value" => "0.00",
                 ]
             ])
             ->add('bande', EntityType::class, [

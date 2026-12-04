@@ -1,66 +1,71 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Hello AlimentController!{% endblock %}
+{% block title %}Enregistrement de l'aliment après production{% endblock %}
 
 {% block body %}
 {% include "navbar.html.twig" %}
 
-<section class="min-vh-100 py-5" style="background-color: #9A616D;">
-  <div class="container h-100">
-    <div class="row d-flex justify-content-center align-items-center h-100">
-      <div class="col-12 col-lg-10 col-xl-8">
-        
-        <div class="card rounded-3 text-black shadow-lg">
-          <div class="card-body p-4 p-md-5">
-            
-            <h3 class="text-center mb-4 font-weight-bold">Mouvement de stock Quotidien de la Bande</h3>
+<div class="container my-5">
+  <div class="row d-flex justify-content-center align-items-center h-100">
+    <div class="col-12 col-lg-10 col-xl-8">
 
-            {# Affichage des erreurs globales du formulaire #}
-            {{ form_errors(form) }}
+      <div class="card rounded-3 text-black shadow-lg">
+        <div class="card-body p-4 p-md-5">
 
-            {{ form_start(form) }}
-              
-              <div class="row g-3">
-                {# Date et Âge #}
-                <div class="col-md-6">
-                  {{ form_row(form.nom) }}
-                </div>
-                <div class="col-md-6">
-                  {{ form_row(form.code) }}
-                </div>
+          <h3 class="text-center mb-3 fw-bold">Enregistrement de l'aliment après la production</h3>
 
-                {# Température et Humidité #}
-                <div class="col-md-6">
-                  {{ form_row(form.uniteMesure) }}
-                </div>
-                <div class="col-md-6">
-                  {{ form_row(form.quantiteStock) }}
-                </div>
-
-                {# Consommations #}
-                <div class="col-md-6">
-                  {{ form_row(form.stockMinimum) }}
-                </div>
-                <div class="col-md-6">
-                  {{ form_row(form.prixUnitaire) }}
-                </div>
-
-              </div>
-
-              {# Bouton de validation #}
-              <div class="text-center mt-4 pt-2">
-                <button class="btn btn-primary btn-lg px-5 gradient-custom-2 shadow-sm" type="submit">
-                  Enregistrer Aliment
-                </button>
-              </div>
-
-            {{ form_end(form) }}
-
+          {# Note d'information #}
+          <div class="alert alert-info d-flex align-items-start gap-2 rounded-3 mb-4" role="alert">
+            <span class="fw-bold">Note :</span>
+            <div>
+              Cette section permet à l'utilisateur d'enregistrer toute la production d'aliment réalisée par les machinistes.
+            </div>
           </div>
-        </div>
 
+          {# Affichage des erreurs globales du formulaire #}
+          {{ form_errors(form) }}
+
+          {{ form_start(form) }}
+
+            <div class="row g-3">
+              {# Identification de l'aliment #}
+              <div class="col-md-6">
+                {{ form_row(form.nom) }}
+              </div>
+              <div class="col-md-6">
+                {{ form_row(form.code) }}
+              </div>
+
+              {# Unité et quantité produite #}
+              <div class="col-md-6">
+                {{ form_row(form.uniteMesure) }}
+              </div>
+              <div class="col-md-6">
+                {{ form_row(form.quantiteStock) }}
+              </div>
+
+              {# Seuil d'alerte et valorisation #}
+              <div class="col-md-6">
+                {{ form_row(form.stockMinimum) }}
+              </div>
+              <div class="col-md-6">
+                {{ form_row(form.prixUnitaire) }}
+              </div>
+            </div>
+
+            {# Bouton de validation #}
+            <div class="text-center mt-4 pt-2">
+              <button class="btn btn-primary btn-lg px-5 gradient-custom-2 shadow-sm" type="submit">
+                Enregistrer l'aliment
+              </button>
+            </div>
+
+          {{ form_end(form) }}
+
+        </div>
       </div>
+
     </div>
   </div>
-</section>
+</div>
 {% endblock %}
