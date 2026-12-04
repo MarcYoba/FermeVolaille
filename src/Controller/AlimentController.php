@@ -20,8 +20,22 @@ final class AlimentController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Facteurs vers l'unité de base (ex. g pour masse, ml pour liquide)
+            // Ajuste 'sac' selon le poids d'un sac chez toi (ex. 50000 pour 50 kg en g, ou 50 si ta base est le kg)
+            $multiplicateurs = [
+                'kg' => 1,
+                'sac' => 50, // à adapter selon le format du sac (ex. 50 kg = 50000 g)
+                'tonne' => 1000, // 1 tonne = 1 000 000 g
+                'L' => 1, // 1 L = 1 000 ml
+            ];
 
+            $unite = (string) $aliment->getUniteMesure();
+            $quantiteSaisie = (float) $aliment->getQuantiteStock();
+            $facteur = $multiplicateurs[$unite] ?? 1;
+
+            $aliment->setQuantiteStock($quantiteSaisie * $facteur);
             $aliment->setUser($this->getUser());
+
             $em->persist($aliment);
             $em->flush();
 

@@ -22,11 +22,50 @@ class ApprovisionnementController extends AbstractController
     public function nouveau(Request $request, EntityManagerInterface $em): Response
     {
         $dto = new ApprovisionnementDTO();
+
+        $dto->numeroLot = sprintf(
+            'LOT-%s-%04d',
+            (new \DateTimeImmutable())->format('Ymd'),
+            random_int(0, 9999)
+        );
         $form = $this->createForm(ApprovisionnementType::class, $dto);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // Coefficient de conversion vers l'unité de base (g, ml, ou unité de comptage)
+            // Modifie les valeurs > 1 si un conditionnement a une contenance fixe chez toi (ex: 'sac' => 25000)
+            $coefficients = [
+                'kg' => 1000,
+                'kilogramme' => 1000,
+                'kilogrammes' => 1000,
+                'g' => 1,
+                'gramme' => 1,
+                'grammes' => 1,
+                'litre' => 1000,
+                'l' => 1000,
+                'litres' => 1000,
+                'ml' => 1,
+                'millilitre' => 1,
+                'millilitres' => 1,
+                'sac' => 1,
+                'bidon' => 1,
+                'flacon' => 1,
+                'ampoule' => 1,
+                'boîte' => 1,
+                'boite' => 1,
+                'sachet' => 1,
+                'seringue' => 1,
+                'dose' => 1,
+                'unité' => 1,
+                'unite' => 1,
+            ];
+
+            $uniteKey = mb_strtolower(trim((string) ($dto->forme ?? '')));
+            $quantiteSaisie = (float) $dto->quantite;
+            $coefficient = $coefficients[$uniteKey] ?? 1;
             
+            $quantiteFinale = $quantiteSaisie * $coefficient;
+            #
             // 1. Gestion du Fournisseur (existant ou nouveau)
             $fournisseur = $dto->fournisseur;
             if (!$fournisseur && $dto->nouveauFournisseurNom) {
@@ -51,7 +90,7 @@ class ApprovisionnementController extends AbstractController
             $lot = new Lot();
             $lot->setMedicament($medicament);
             $lot->setDateExpiration($dto->dateExpiration);
-            $lot->setQuantiteEnStock($dto->quantite);
+            $lot->setQuantiteEnStock($quantiteFinale);
             $lot->setPrixAchatUnitaire($dto->prixAchatUnitaire);
             $em->persist($lot);
 
@@ -59,18 +98,17 @@ class ApprovisionnementController extends AbstractController
             $entree = new Entree();
             $entree->setFournisseur($fournisseur);
             $entree->setLot($lot);
-            $entree->setQuantiteRecue($dto->quantite);
+            $entree->setQuantiteRecue($quantiteFinale);
             $entree->setDateEntree(new \DateTime());
             $entree->setUser($this->getUser());
             $em->persist($entree);
 
-            // 5. creation de l'achat
-
+            // 5. Création de l'achat
             $achat = new Achat();
             $achat->setCreatetAt(new \DateTime());
-            $achat->setMontant($dto->prixAchatUnitaire * $dto->quantite);
+            $achat->setMontant($dto->prixAchatUnitaire * $quantiteSaisie);
             $achat->setPrix($dto->prixAchatUnitaire);
-            $achat->setQuantite($dto->quantite);
+            $achat->setQuantite($quantiteSaisie);
             $achat->setUser($this->getUser());
             $em->persist($achat);
 

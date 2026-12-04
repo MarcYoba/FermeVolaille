@@ -41,6 +41,7 @@
                             <th>Expiration</th>
                             <th class="text-center">Quantité</th>
                             <th class="text-end">Prix d'Achat Unitaire</th>
+                            <th class="text-end">Quantité restant</th>
                             <th class="text-center">Actions</th>
                         </tr>
                     </thead>
@@ -57,7 +58,7 @@
                             {# Fournisseur #}
                             <td>
                                 <span class="badge bg-light text-dark border">
-                                    <i class="bi bi-building me-1"></i>{{ entree.fournisseur.nomSociete }}
+                                    <i class="bi bi-building me-1"></i>{{ entree.fournisseur.nomSociete | default('Fournisseur supprimé') }}
                                 </span>
                             </td>
 
@@ -101,6 +102,9 @@
                             {# Prix d'achat #}
                             <td class="text-end fw-semibold">
                                 {{ lot ? lot.prixAchatUnitaire|number_format(2, ',', ' ') : '-' }} FCFA
+                            </td>
+                            <td class="text-end fw-semibold">
+                                {{ lot ? lot.quantiteEnStock : '0' }}
                             </td>
 
                             {# Actions #}
